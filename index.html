@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiilgod Store - Bachho Ke Kapde</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial', sans-serif; background: #f5f5f5; }
+        
+        .header { 
+            background: #4CAF50; 
+            color: white; 
+            padding: 1rem; 
+            text-align: center; 
+        }
+        
+        .products { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 1rem; 
+            padding: 1rem; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        
+        .product-card { 
+            background: white; 
+            border-radius: 8px; 
+            padding: 1rem; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            text-align: center; 
+        }
+        
+        .product-image { 
+            width: 100%; 
+            height: 200px; 
+            background: #e0e0e0; 
+            border-radius: 4px; 
+            margin-bottom: 1rem; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #666; 
+        }
+        
+        .product-name { 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            margin-bottom: 0.5rem; 
+        }
+        
+        .product-price { 
+            color: #4CAF50; 
+            font-size: 1.3rem; 
+            font-weight: bold; 
+            margin-bottom: 1rem; 
+        }
+        
+        .add-to-cart { 
+            background: #4CAF50; 
+            color: white; 
+            border: none; 
+            padding: 0.5rem 1rem; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            width: 100%; 
+        }
+        
+        .cart { 
+            position: fixed; 
+            top: 1rem; 
+            right: 1rem; 
+            background: white; 
+            padding: 1rem; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); 
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛍️ Fiilgod Store</h1>
+        <p>Bachho Ke Liye Premium Kapde</p>
+    </div>
+
+    <div class="products" id="productsContainer">
+        <!-- Products yahan aayenge automatically -->
+    </div>
+
+    <div class="cart" id="cart">
+        <h3>🛒 Your Cart</h3>
+        <div id="cartItems"></div>
+        <button onclick="checkout()">Checkout</button>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Firebase Configuration - UPDATED WITH YOUR DETAILS
+        const firebaseConfig = {
+            apiKey: "AIzaSyDVJ6rZc7WriPJNp1gawZrnAvb7_s34EIM",
+            authDomain: "numeric-nova-470309-e1.firebaseapp.com",
+            projectId: "numeric-nova-470309-e1",
+            storageBucket: "numeric-nova-470309-e1.firebasestorage.app",
+            appId: "1:61528886686:web:cf04a7db94c271160d9a8f"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Products load karein
+        function loadProducts() {
+            db.collection("products").get().then((querySnapshot) => {
+                const container = document.getElementById("productsContainer");
+                container.innerHTML = "";
+                
+                querySnapshot.forEach((doc) => {
+                    const product = doc.data();
+                    const productElement = `
+                        <div class="product-card">
+                            <div class="product-image">
+                                📸 ${product.name}
+                            </div>
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">₹${product.price}</div>
+                            <button class="add-to-cart" onclick="addToCart('${doc.id}', '${product.name}', ${product.price})">
+                                Add to Cart
+                            </button>
+                        </div>
+                    `;
+                    container.innerHTML += productElement;
+                });
+            });
+        }
+
+        // Cart functions
+        let cart = [];
+        
+        function addToCart(id, name, price) {
+            cart.push({id, name, price});
+            updateCart();
+        }
+        
+        function updateCart() {
+            const cartElement = document.getElementById("cart");
+            const cartItems = document.getElementById("cartItems");
+            
+            cartItems.innerHTML = "";
+            cart.forEach(item => {
+                cartItems.innerHTML += `<p>${item.name} - ₹${item.price}</p>`;
+            });
+            
+            cartElement.style.display = cart.length > 0 ? "block" : "none";
+        }
+        
+        function checkout() {
+            alert(`Order placed! Total: ₹${cart.reduce((sum, item) => sum + item.price, 0)}`);
+            cart = [];
+            updateCart();
+        }
+
+        // Page load par products load karein
+        window.onload = loadProducts;
+    </script>
+</body>
+</html>
